@@ -2,16 +2,6 @@
 
 A local [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server built with [FastMCP](https://gofastmcp.com/). It exposes basic file operations to compatible AI clients over **stdio**.
 
-## Deployed MCP endpoint
-
-The server is also deployed at:
-
-```text
-https://file-system.fastmcp.app/mcp
-```
-
-Use this URL when configuring a client that supports remote MCP over Streamable HTTP. The hosted deployment runs remotely and does not directly access files on your personal computer. Use the local stdio setup below when you want the server process to run on your own machine.
-
 ## Tools
 
 | Tool | What it does |
@@ -25,8 +15,8 @@ Use this URL when configuring a client that supports remote MCP over Streamable 
 ## Requirements
 
 - Python 3.10 or newer
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) (recommended) for local setup
-- Claude Desktop or ChatGPT Desktop for local stdio setup; ChatGPT web with an eligible account/workspace for the hosted endpoint
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (recommended)
+- Claude Desktop or ChatGPT Desktop, depending on the setup below
 
 ## Install and run locally
 
@@ -47,7 +37,7 @@ C:\Users\ASUS\Desktop\Custom Local File System MCP
 
 Replace that path in client configuration if the project is stored elsewhere. Keep the path absolute.
 
-## Claude Desktop setup (Windows, local server)
+## Claude Desktop setup (Windows)
 
 1. Install or update [Claude Desktop](https://claude.com/download).
 2. In Claude Desktop, open **Settings > Developer > Edit Config**. This opens `%APPDATA%\Claude\claude_desktop_config.json`.
@@ -90,28 +80,20 @@ ChatGPT Desktop can use local MCP apps included in a plugin. Local plugin tools 
 
 If the Plugin Creator UI does not offer local MCP apps, check that ChatGPT Desktop is up to date and that plugin creation is available for your account/workspace. Do not paste the Claude JSON into ChatGPT; the clients use different setup flows.
 
-### ChatGPT web (hosted remote MCP)
+### ChatGPT web (remote MCP)
 
-ChatGPT web connects to remote MCP endpoints. To add this deployment:
-
-1. In ChatGPT, open **Plugins**, select **+**, then **Add custom MCP server**.
-2. Enter a name such as `Custom Local File System`.
-3. For the server endpoint, enter `https://file-system.fastmcp.app/mcp`.
-4. Configure authentication if prompted, review the discovered tools, then create the plugin.
-5. Start a chat, select or @mention the plugin, and try a directory-list or read operation.
-
-Availability and workspace permissions depend on your ChatGPT plan and settings. For details, see [OpenAI's custom MCP server guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+ChatGPT web does **not** connect directly to a local stdio server. It requires a remote HTTPS MCP endpoint, or an available Secure MCP Tunnel. This project currently uses stdio and does not provide an HTTP endpoint, so it cannot be added to ChatGPT web as-is. To use it on the web, first add a supported remote transport/tunnel setup, then in ChatGPT go to **Plugins > + > Add custom MCP server**, enter the endpoint or tunnel, review the tools, and create the plugin. Access depends on your plan and workspace permissions. See [OpenAI's custom MCP server guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
 ## Security and data access
 
-This server accepts arbitrary paths and does not restrict operations to a project folder or allowlist. Its tools can read, overwrite, move, or delete files accessible to the server process. The hosted deployment operates on the deployment environment's filesystem; it does not directly access your computer's files. Connect only to clients and deployments you trust, and be precise about paths and destructive requests. Consider adding a directory allowlist and confirmation safeguards before using it with sensitive files.
+This server currently accepts arbitrary paths and does not restrict operations to a project folder or allowlist. Its tools can read, overwrite, move, or delete files that the operating system account can access. Connect it only to clients you trust, and be precise about paths and destructive requests. Consider adding a directory allowlist and confirmation safeguards before using it with sensitive files.
 
 ## Troubleshooting
 
-- **Local server does not start:** run `uv sync`, then `uv run main.py` in a terminal and inspect any error.
+- **Server does not start:** run `uv sync`, then `uv run main.py` in a terminal and inspect any error.
 - **Client cannot find `uv`:** set `command` to the full path returned by `Get-Command uv`.
-- **Local tools do not appear:** check the JSON syntax, confirm the project path, then fully restart the client.
-- **ChatGPT web cannot connect:** check that you entered the deployed HTTPS endpoint and that your account/workspace allows custom MCP servers.
+- **Tools do not appear:** check the JSON syntax, confirm the project path, then fully restart the client.
+- **ChatGPT web cannot connect:** the current implementation is stdio-only; use ChatGPT Desktop's local MCP plugin flow or add a supported remote transport/tunnel.
 
 ## References
 
